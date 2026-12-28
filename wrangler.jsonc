@@ -1,1 +1,17 @@
-"database_id": "76b30a51-1e1b-49b4-8cb0-6e8221019ad3"
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-04-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portfolio",
+      "database_id": "76b30a51-1e1b-49b4-8cb0-6e8221019ad3"
+    }
+  ]
+}
