@@ -1,39 +1,9 @@
 
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
-const projects = [
-  {
-    title: "Molecule Restaurant",
-    description:
-      "A modern restaurant website designed to showcase its identity, menu and dining experience.",
-    image: "/projects/molecule-restaurant.png",
-    technologies: ["React", "Tailwind CSS", "JavaScript"],
-    category: "Web Development",
-    link: "https://your-molecule-restaurant-url.com",
-  },
+export const Projects = ({ projects }) => {
+  const visibleProjects = projects.filter((project) => project.published !== false);
 
-  {
-    title: "Great Rides",
-    description:
-      "A brief description of what this project does and the problem it solves.",
-    image: "/projects/great-rides.png",
-    technologies: ["JavaScript", "HTML", "CSS"],
-    category: "Web Development",
-    link: "https://index-bay-nine.vercel.app/",
-  },
-
-  {
-    title: "STEM and Robotics",
-    description:
-      "Describe the purpose, features and experience of this project.",
-    image: "/projects/project-three.png",
-    technologies: ["JavaScript", "HTML", "CSS"],
-    category: "Web Application",
-    link: "https://your-project-three-url.com",
-  },
-];
-
-export const Projects = () => {
   return (
     <section
       id="projects"
@@ -50,7 +20,7 @@ export const Projects = () => {
           </span>
 
           <span className="text-xs text-muted-foreground ml-2">
-            / 02
+            / 04
           </span>
         </div>
 
@@ -72,49 +42,34 @@ export const Projects = () => {
           </div>
 
           <span className="text-xs text-muted-foreground tracking-wider uppercase">
-            {projects.length} Projects
+            {visibleProjects.length} Projects
           </span>
         </div>
 
         {/* Projects grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 gap-5 md:gap-6">
 
-          {projects.map((project, index) => (
-            <a
+          {visibleProjects.map((project, index) => (
+            <article
               key={project.title}
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Visit ${project.title} website`}
-              className="group block rounded-2xl overflow-hidden border border-white/10 bg-white/[0.02] hover:border-primary/40 transition-all duration-500"
+              className={`group flex min-h-full flex-col rounded-2xl overflow-hidden border border-white/10 bg-white/[0.02] hover:border-primary/40 transition-all duration-500 ${index === 0 ? "md:col-span-2" : ""}`}
             >
-
-              {/* Project image */}
-              <div className="relative aspect-[16/11] overflow-hidden bg-white/[0.04]">
-
-                <img
-                  src={project.image}
-                  alt={`${project.title} website preview`}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-
-                {/* Image overlay */}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500" />
-
-                {/* External link icon */}
-                <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
-                  <ArrowUpRight size={19} />
+              <div className={`relative overflow-hidden ${index === 0 ? "aspect-[16/8] md:aspect-[16/7]" : "aspect-[16/10]"}`} style={{ background: index === 0 ? "radial-gradient(circle at 75% 30%, rgba(32,178,166,.22), transparent 28%), linear-gradient(135deg, #172125, #0d1215)" : index === 1 ? "linear-gradient(145deg, #20272b 0%, #10171a 70%)" : "radial-gradient(circle at 30% 70%, rgba(245,166,35,.16), transparent 30%), linear-gradient(145deg, #171f22, #0f1418)" }}>
+                {project.imageUrl ? (
+                  <img src={project.imageUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+                ) : (
+                  <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+                )}
+                <div className="absolute inset-x-5 bottom-[-12%] top-[18%] rounded-t-[1.5rem] border border-white/10 bg-black/30 p-5 md:p-8 transition-transform duration-700 group-hover:-translate-y-2">
+                  <p className="text-[10px] uppercase tracking-[0.28em] text-primary">{project.category}</p>
+                  <p className={`mt-4 max-w-xl font-serif font-normal leading-[.9] text-secondary-foreground ${index === 0 ? "text-5xl md:text-7xl" : "text-4xl"}`}>{project.title}</p>
+                  <div className="mt-5 h-px w-16 bg-primary" />
                 </div>
-
-                {/* Project number */}
-                <div className="absolute bottom-4 left-4 text-xs tracking-widest text-white/80">
-                  {String(index + 1).padStart(2, "0")}
-                </div>
+                <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-white/50">{String(index + 1).padStart(2, "0")}</span>
               </div>
 
               {/* Project details */}
-              <div className="p-5 space-y-4">
+              <div className="flex flex-1 flex-col p-5 space-y-4">
 
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-primary font-semibold">
@@ -135,6 +90,9 @@ export const Projects = () => {
                   <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                     {project.description}
                   </p>
+                  <p className="mt-3 text-xs text-primary/80">
+                    Role · {project.role}
+                  </p>
                 </div>
 
                 {/* Technologies */}
@@ -150,18 +108,22 @@ export const Projects = () => {
                 </div>
 
                 <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-xs font-medium text-secondary-foreground">
-                    View live project
-                  </span>
-
-                  <ArrowUpRight
-                    size={16}
-                    className="text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"
-                  />
+                  {project.liveUrl ? (
+                    <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-medium text-secondary-foreground hover:text-primary">
+                      View live project <ArrowUpRight size={16} />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Live link to be added</span>
+                  )}
+                  {project.sourceUrl ? (
+                    <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} source code`} className="text-muted-foreground hover:text-primary">
+                      <ExternalLink size={16} />
+                    </a>
+                  ) : null}
                 </div>
 
               </div>
-            </a>
+            </article>
           ))}
 
         </div>

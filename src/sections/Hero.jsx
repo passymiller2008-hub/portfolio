@@ -1,33 +1,25 @@
 
-import { ArrowRight, X, Download, MapPin } from "lucide-react";
+import { ArrowRight, X, Mail, MapPin } from "lucide-react";
 import { FaGithub as Github, FaFacebook as Facebook } from "react-icons/fa";
 import { useMemo, useRef, useEffect, useState } from "react";
-import heroImg from "../assets/hero.jpg";
-import dpImg from "../assets/dp.jpg";
 
 /* ---------- Constants ---------- */
 const PARTICLE_COUNT = 24;
 
 const SOCIALS = [
-  { icon: Github, href: "https://github.com/", label: "GitHub" },
-  { icon: X, href: "https://x.com/", label: "X (Twitter)" },
-  { icon: Facebook, href: "https://facebook.com/", label: "Facebook" },
-];
-
-const ROLES = [
-  "Full-Stack Developer",
-  "React Specialist",
-  "UI Engineer",
-  "Problem Solver",
+  { icon: Github, key: "GitHub" },
+  { icon: X, key: "X" },
+  { icon: Facebook, key: "Facebook" },
 ];
 
 /* ---------- Hooks ---------- */
 function useReducedMotion() {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
     const handler = (e) => setReduced(e.matches);
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
@@ -40,6 +32,11 @@ function useTypewriter(words, speed = 80, pause = 1800) {
   const [text, setText] = useState("");
   const [index, setIndex] = useState(0);
   const [deleting, setDeleting] = useState(false);
+  const pauseTimeoutRef = useRef(null);
+
+  useEffect(() => () => {
+    if (pauseTimeoutRef.current) clearTimeout(pauseTimeoutRef.current);
+  }, []);
 
   useEffect(() => {
     const current = words[index % words.length];
@@ -48,7 +45,9 @@ function useTypewriter(words, speed = 80, pause = 1800) {
         if (!deleting) {
           const next = current.slice(0, text.length + 1);
           setText(next);
-          if (next === current) setTimeout(() => setDeleting(true), pause);
+          if (next === current) {
+            pauseTimeoutRef.current = setTimeout(() => setDeleting(true), pause);
+          }
         } else {
           const next = current.slice(0, text.length - 1);
           setText(next);
@@ -67,20 +66,24 @@ function useTypewriter(words, speed = 80, pause = 1800) {
 }
 
 /* ---------- Component ---------- */
-function Hero() {
+function Hero({ config }) {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
   const [mouse, setMouse] = useState({ x: 0.5, y: 0.5 });
-  const role = useTypewriter(ROLES);
+  const roleWords = useMemo(
+    () => config.roles?.length ? config.roles : ["Full-Stack Developer"],
+    [config.roles]
+  );
+  const role = useTypewriter(roleWords);
 
   const dots = useMemo(
     () =>
-      Array.from({ length: PARTICLE_COUNT }, () => ({
-        left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        duration: `${15 + Math.random() * 20}s`,
-        delay: `${Math.random() * 5}s`,
-        size: `${1 + Math.random() * 2}px`,
+      Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
+        left: `${(i * 37 + 11) % 100}%`,
+        top: `${(i * 53 + 7) % 100}%`,
+        duration: `${15 + (i % 6) * 3}s`,
+        delay: `${(i % 5) * 0.8}s`,
+        size: `${1 + (i % 3)}px`,
       })),
     []
   );
@@ -108,7 +111,7 @@ function Hero() {
       {/* ---------- Background ---------- */}
       <div className="absolute inset-0">
         <img
-          src={heroImg}
+          src={config.heroImage}
           alt=""
           aria-hidden="true"
           loading="eager"
@@ -175,8 +178,8 @@ function Hero() {
         style={{
           maxWidth: "min(1280px, 100%)",
           paddingInline: "clamp(1rem, 5vw, 3rem)",
-          paddingTop: "clamp(5rem, 12vw, 8rem)",
-          paddingBottom: "clamp(2.5rem, 8vw, 6rem)",
+          paddingTop: "clamp(6.5rem, 10vw, 7.5rem)",
+          paddingBottom: "clamp(3.5rem, 8vw, 5.5rem)",
         }}
       >
         <div className="grid lg:grid-cols-[1.15fr_1fr] gap-8 sm:gap-10 md:gap-12 items-center">
@@ -207,7 +210,7 @@ function Hero() {
               {/* Main portrait frame */}
               <div className="relative glass rounded-[2rem] p-2 sm:p-2.5 glow-border overflow-hidden">
                 <img
-                  src={dpImg}
+                  src={config.portraitImage}
                   alt="Portrait of Asaasira Nicholus"
                   loading="eager"
                   decoding="async"
@@ -272,7 +275,7 @@ function Hero() {
             {/* Name + Headline */}
             <div className="space-y-4 sm:space-y-5">
               <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-muted-foreground animate-fade-in animation-delay-100">
-                Asaasira Nicholus
+                {config.name}
               </p>
 
               <h1
@@ -281,20 +284,7 @@ function Hero() {
                 style={{ fontSize: "clamp(1.75rem, 5.5vw, 3.5rem)" }}
               >
                 <span className="text-white font-serif italic font-normal block">
-                  I build full-stack web apps that
-                </span>
-                <span className="relative inline-block mt-2 max-w-full">
-                  <span className="text-primary glow-text">
-                    solve real-world problems
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 -bottom-1 h-[3px] w-full rounded-full"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, var(--color-primary), transparent)",
-                    }}
-                  />
+                  {config.headline}
                 </span>
               </h1>
 
@@ -312,9 +302,7 @@ function Hero() {
                 className="text-muted-foreground max-w-lg leading-relaxed"
                 style={{ fontSize: "clamp(0.95rem, 1.8vw, 1.125rem)" }}
               >
-                Full-stack developer focused on creating modern, scalable, and
-                user-friendly web applications. I turn ideas into functional
-                products — from polished frontends to robust backends.
+                {config.introduction}
               </p>
             </div>
 
@@ -341,12 +329,11 @@ function Hero() {
 
               {/* 3. Tertiary button */}
               <a
-                href="/resume.pdf"
-                download
+                href={`mailto:${config.email}?subject=Project%20enquiry`}
                 className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-transparent text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 hover:-translate-y-1 transition-all duration-300"
               >
-                <Download className="w-4 h-4" />
-                Résumé
+                <Mail className="w-4 h-4" />
+                Let’s Talk
               </a>
 
             </div>
@@ -357,18 +344,22 @@ function Hero() {
                 Follow
               </span>
               <div className="flex items-center gap-2">
-                {SOCIALS.map(({ icon: Icon, href, label }) => (
+                {SOCIALS.map(({ icon: Icon, key }) => {
+                  const social = config.socials.find((item) => item.label === key);
+                  if (!social) return null;
+                  return (
                   <a
-                    key={label}
-                    href={href}
+                    key={key}
+                    href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={label}
+                    aria-label={key === "X" ? "X (Twitter)" : key}
                     className="p-2 rounded-full glass hover:bg-primary/20 hover:text-primary hover:-translate-y-0.5 transition-all duration-300"
                   >
                     <Icon className="w-[18px] h-[18px]" />
                   </a>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

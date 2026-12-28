@@ -1,33 +1,13 @@
 
 import {
   Code2,
-  Rocket,
   Lightbulb,
   Cpu,
   ArrowUpRight,
 } from "lucide-react";
+const focusIcons = [Code2, Cpu, Lightbulb];
 
-import aboutImg from "../assets/nicholus.jpg";
-
-const focusAreas = [
-  {
-    icon: Code2,
-    title: "Web Development",
-    description: "Building intuitive, responsive digital experiences.",
-  },
-  {
-    icon: Cpu,
-    title: "STEM & Robotics",
-    description: "Exploring technology through creativity and experimentation.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Innovation",
-    description: "Turning ambitious ideas into practical solutions.",
-  },
-];
-
-export const About = () => {
+export const About = ({ config, focusAreas }) => {
   return (
     <section
       id="about"
@@ -81,7 +61,7 @@ export const About = () => {
               {/* Image */}
               <div className="relative w-full h-full p-2 glass glow-border rounded-[1.8rem] overflow-hidden">
                 <img
-                  src={aboutImg}
+                  src={config.aboutImage}
                   alt="Portrait of Asaasira Nicholus"
                   loading="lazy"
                   decoding="async"
@@ -101,7 +81,7 @@ export const About = () => {
                 <div className="absolute bottom-7 left-7 right-7 flex items-end justify-between">
                   <div>
                     <p className="text-white text-lg font-semibold tracking-tight">
-                      Asaasira Nicholus
+                      {config.name}
                     </p>
                     <p className="text-white/60 text-xs mt-1 tracking-wider uppercase">
                       Developer · Innovator · Creator
@@ -174,8 +154,8 @@ export const About = () => {
               </div>
 
               <div className="grid sm:grid-cols-3 gap-3">
-                {focusAreas.map((item) => {
-                  const Icon = item.icon;
+                {focusAreas.map((item, index) => {
+                  const Icon = focusIcons[index % focusIcons.length];
 
                   return (
                     <div
